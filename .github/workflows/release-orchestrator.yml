@@ -1,0 +1,39 @@
+name: Release Orchestrator
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    uses: ./.github/workflows/lint.yml
+
+  test:
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: [lint, test]
+    uses: ./.github/workflows/release.yml
+    permissions:
+      contents: write
+      packages: write
+      pull-requests: write
+    with:
+      version: ${{ github.ref_name }}
+    secrets:
+      QUAY_USERNAME: ${{ secrets.QUAY_USERNAME }}
+      QUAY_PASSWORD: ${{ secrets.QUAY_PASSWORD }}
+
+  helm-release:
+    needs: [release]
+    uses: ./.github/workflows/helm-release.yml
+    permissions:
+      contents: write
+      packages: write
+    with:
+      version: ${{ github.ref_name }}
+    secrets: inherit
