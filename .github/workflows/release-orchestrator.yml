@@ -21,7 +21,6 @@ jobs:
     permissions:
       contents: write
       packages: write
-      pull-requests: write
     with:
       version: ${{ github.ref_name }}
     secrets:
